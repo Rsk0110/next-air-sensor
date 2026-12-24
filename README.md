@@ -5,6 +5,22 @@ where the next sensors should go, each with a reason.
 
 GenHacks 2026, Healthcare & Environmental track. **Status: in progress.** The pipeline and map run for Delhi and Toronto.
 
+## The problem
+
+- Health damage from PM2.5 cost an estimated $8.1 trillion in 2019, equal to 6.1% of world GDP, adjusted for
+  purchasing power ([World Bank](https://openknowledge.worldbank.org/handle/10986/36501)).
+- A third of countries, home to nearly a billion people, show no evidence of government air quality monitoring
+  ([OpenAQ 2026](https://www.ccacoalition.org/resources/open-air-quality-data-global-landscape-2026)).
+- Asia and Africa account for 92.7% of life-years lost to air pollution, but only 6.8% and 3.7% of their governments
+  gave citizens fully open air quality data
+  ([AQLI 2023](https://epic.uchicago.edu/news/air-pollution-and-its-threat-to-health-are-unequally-spread-throughout-the-world-and-so-are-the-opportunities-to-combat-it/)).
+- In California, low-cost sensors were scarcer in census tracts with lower socioeconomic status, more minority residents
+  and higher PM2.5 ([Sun et al. 2022](https://doi.org/10.2105/AJPH.2021.306603)).
+
+Our own result for Delhi, on data fetched on 24 December 2026: 79 known sensors in and around the city, yet about
+7.8 million of 25.2 million people live more than 3 km from one. By our estimate that is 41% of people in the poorest
+quarter by area wealth, against 26% in the richest.
+
 ## Run it
 
     python -m venv .venv
@@ -42,8 +58,32 @@ Download the wealth file named in `cities.json` from
 
 ## Prior work
 
-The idea comes from published research on optimal and equitable sensor placement. This project aims to make it
-usable for cities that research did not cover. *TODO: full citations, and sources for every statistic we quote.*
+We did not invent this idea. Sensor placement, including equitable placement, is an established research topic:
+
+- [Kelp et al. 2023](https://doi.org/10.1029/2023GH000834), *GeoHealth*: optimal and equitable PM2.5 sensor
+  placement in St. Louis, Houston, Boston and Buffalo.
+- [Robinson, Franklin and Roberts 2022](https://ideas.repec.org/a/taf/raagxx/v112y2022i8p2152-2173.html), *Annals of
+  the AAG*: spatial optimisation and equity trade-offs for sensors in Newcastle upon Tyne, UK.
+- [Verghese 2023](https://ir.iitd.ac.in/bitstreams/bbf7dded-476b-493f-adc8-e144e5016f63/download), IIT Delhi PhD
+  thesis: optimal expansion of an air quality monitoring network, with Delhi as the setting.
+- [IIT Kanpur study, 2024](https://amt.copernicus.org/articles/17/1651/2024/), *Atmospheric Measurement
+  Techniques*: placing hybrid networks of reference monitors and low-cost sensors.
+- [Lin et al. 2025](https://doi.org/10.1016/j.apgeog.2025.103606), *Applied Geography*: "Optimizing air pollution
+  sensing for social and environmental justice".
+
+Existing tools:
+
+- [AQ-NEST](https://urbanemissions.info/tools/aqnest-network-evaluation-siting-tool/) (UrbanEmissions): evaluates
+  networks in India and worldwide. You place the sites yourself; it does not choose them for you.
+- [SensorGap](https://devpost.com/software/sensorgap): a New York City map that picks where new sensors help.
+- [FairAir](https://www.ischool.berkeley.edu/projects/2019/fairair-filling-gaps-air-pollution-monitoring)
+  (UC Berkeley): predicts pollution where sensors are sparse and recommends sites.
+- [Where should the air monitors go?](https://chicagoaqi.com/) (Neighbors for Environmental Justice): collects
+  residents' suggested monitor locations in Chicago.
+- [Chama](https://pypi.org/project/chama/) (Sandia): a general Python library for sensor placement optimisation.
+
+What this project adds is a simple public map that chooses and ranks the sites itself, gives a plain reason for each,
+and runs the same open pipeline on cities in different countries.
 
 ## Data and tools
 
