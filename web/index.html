@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where should the next air sensor go?</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="panel">
+  <header>
+    <h1>Where should the next air sensors go in <select id="city" aria-label="City"></select></h1>
+  </header>
+  <p id="notice" class="notice" hidden></p>
+  <div class="views" role="group" aria-label="Map view">
+    <button id="view-compare" type="button">Sensors vs people</button>
+    <button id="view-recommend" type="button">Where to add sensors</button>
+  </div>
+  <section class="figure" aria-live="polite">
+    <strong id="share"></strong>
+    <span id="share-text"></span>
+  </section>
+  <section id="recommend">
+    <label class="slider"><span>Add <output id="n-label"></output></span>
+      <input id="n" type="range" min="0" step="1"></label>
+    <div class="list-head"><h2>Suggested sites, most useful first</h2><button id="csv" type="button">Download CSV</button></div>
+    <ol id="sites"></ol>
+  </section>
+  <p id="compare-text">The blue dots are the PM2.5 sensors we know of, with the area each can speak for. Purple shows where people live. Move either map and the other follows.</p>
+  <details>
+    <summary>How this works</summary>
+    <p id="method"></p>
+  </details>
+</aside>
+<main class="maps">
+  <section class="map-wrap"><div id="map-a" class="map"></div><div id="legend-a" class="legend"></div></section>
+  <section class="map-wrap" id="wrap-b"><div id="map-b" class="map"></div><div id="legend-b" class="legend"></div></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

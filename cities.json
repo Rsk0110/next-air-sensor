@@ -1,0 +1,7 @@
+{
+  "delhi": {
+    "name": "Delhi", "country": "India", "iso3": "IND",
+    "lat": 28.6139, "lon": 77.2090, "radius_km": 25,
+    "wealth_file": "ind_pak_relative_wealth_index.csv"
+  }
+}
