@@ -1,7 +1,4 @@
 {
-  "delhi": {
-    "name": "Delhi", "country": "India", "iso3": "IND",
-    "lat": 28.6139, "lon": 77.2090, "radius_km": 25,
-    "wealth_file": "ind_pak_relative_wealth_index.csv"
-  }
+  "delhi": {"name": "Delhi", "country": "India", "iso3": "IND", "lat": 28.6139, "lon": 77.209, "radius_km": 25, "wealth_file": "ind_pak_relative_wealth_index.csv"},
+  "toronto": {"name": "Toronto", "country": "Canada", "iso3": "CAN", "lat": 43.7, "lon": -79.4, "radius_km": 25}
 }

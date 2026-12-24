@@ -1,6 +1,7 @@
 """python -m pipeline.build delhi  ->  web/data/delhi.json"""
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import numpy as np
@@ -20,9 +21,9 @@ def reason(pop_near, dist, vuln, vuln_is_wealth, road, industry):
     if vuln_is_wealth and vuln >= 0.6:
         parts.append(f"poorer than {vuln:.0%} of the city's grid cells")
     if industry <= 1:
-        parts.append("next to industrial land")
+        parts.append("within 1 km of industrial land")
     elif road <= 1:
-        parts.append("next to a major road")
+        parts.append("within 1 km of a major road")
     return "; ".join(parts)
 
 
@@ -30,18 +31,18 @@ def prepare(key, city):
     """Everything the optimiser needs, as arrays over grid cells inside the city circle."""
     lat0, lon0 = city["lat"], city["lon"]
     km = lambda lat, lon: m.to_km(lat, lon, lat0, lon0)
-    cells = src.population(city)
+    with ThreadPoolExecutor() as pool:  # separate servers, so fetch them side by side
+        jobs = [pool.submit(src.population, city), pool.submit(src.wealth, city),
+                pool.submit(src.osm, key, city), pool.submit(src.sensors, key, city)]
+        cells, w, (roads, industry, places), (sensors, networks) = [j.result() for j in jobs]
     xy = km(cells["lat"], cells["lon"])
     keep = (np.hypot(*xy.T) <= city["radius_km"]) & (cells["pop"].to_numpy() >= 1)
     cells, xy = cells[keep].reset_index(drop=True), xy[keep]
     pop = cells["pop"].to_numpy()
 
-    w = src.wealth(city)
     vuln, vuln_source = m.vulnerability(xy, pop, *((km(w.lat, w.lon), w.rwi) if w is not None else ()))
-    roads, industry, places = src.osm(key, city)
     road_d = m.nearest(xy, km(*roads.T))
     ind_d = m.nearest(xy, km(*industry.T))
-    sensors, networks = src.sensors(key, city)
     sensor_d = m.nearest(xy, km([s["lat"] for s in sensors], [s["lon"] for s in sensors]))
     return dict(cells=cells, xy=xy, pop=pop, vuln=vuln, vuln_source=vuln_source, road_d=road_d,
                 ind_d=ind_d, expo=m.exposure(road_d, ind_d), sensors=sensors, networks=networks,

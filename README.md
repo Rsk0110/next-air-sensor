@@ -3,14 +3,14 @@
 Pick a city, see where its PM2.5 sensors are and where its people are, and get a ranked list of
 where the next sensors should go, each with a reason.
 
-GenHacks 2026, Healthcare & Environmental track. **Status: in progress.** The pipeline and map run for Delhi.
+GenHacks 2026, Healthcare & Environmental track. **Status: in progress.** The pipeline and map run for Delhi and Toronto.
 
 ## Run it
 
     python -m venv .venv
     .venv\Scripts\activate
     pip install -r requirements.txt
-    python -m pipeline.build delhi        # writes web/data/delhi.json
+    python -m pipeline.build              # every city in cities.json, into web/data
     python -m pipeline.robustness delhi   # do the picks survive other assumptions?
     python -m pytest
     python -m http.server 8123 --directory web   # then open http://localhost:8123

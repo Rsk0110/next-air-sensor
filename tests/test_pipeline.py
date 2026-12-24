@@ -2,6 +2,7 @@ from itertools import combinations
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from pipeline import model as m
 from pipeline import sources as src
@@ -66,3 +67,28 @@ def test_sensor_community_dedupes_and_skips_indoor():
         return {"location": {"id": i, "indoor": indoor, "latitude": "1", "longitude": "2"},
                 "sensordatavalues": [{"value_type": kind}]}
     assert len(src.parse_sensor_community([r(1, 0, "P2"), r(1, 0, "P2"), r(2, 1, "P2"), r(3, 0, "temperature")])) == 1
+
+
+def test_request_retries_busy_server_then_gives_up(monkeypatch):
+    calls = []
+
+    def fake(codes):
+        def request(*a, **k):
+            r = src.requests.Response()
+            r.status_code = codes[len(calls)]
+            calls.append(r.status_code)
+            return r
+        return request
+    monkeypatch.setattr(src.time, "sleep", lambda s: None)
+    monkeypatch.setattr(src.requests, "request", fake([502, 200]))
+    assert src._request("GET", "http://x.test").status_code == 200 and calls == [502, 200]
+    calls.clear()
+    monkeypatch.setattr(src.requests, "request", fake([502, 502, 502]))
+    with pytest.raises(src.requests.HTTPError):
+        src._request("GET", "http://x.test")
+    assert len(calls) == 3
+    calls.clear()
+    monkeypatch.setattr(src.requests, "request", fake([401]))
+    with pytest.raises(src.requests.HTTPError):
+        src._request("GET", "http://x.test")
+    assert len(calls) == 1

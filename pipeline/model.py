@@ -46,7 +46,7 @@ def rank01(x):
 def vulnerability(cells_km, pop, wealth_km=None, rwi=None):
     """0 = richest cell, 1 = poorest. Falls back to population density without wealth data."""
     if wealth_km is None or len(wealth_km) == 0:
-        return rank01(pop), "population density (no wealth data published here)"
+        return rank01(pop), "population density, as no wealth data is loaded for this city"
     d = distances(cells_km, wealth_km)
     k = min(4, len(wealth_km))
     idx = np.argpartition(d, k - 1, axis=1)[:, :k]

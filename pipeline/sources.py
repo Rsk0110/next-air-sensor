@@ -1,6 +1,7 @@
 """Download (once) and read the raw data for a city. Everything is cached in data/raw."""
 import json
 import os
+import time
 from pathlib import Path
 
 import numpy as np
@@ -34,10 +35,18 @@ def _cached(path, fetch):
     return path
 
 
+def _request(method, url, tries=3, headers=None, **kw):
+    """Request with a short wait and retry when the server is busy or briefly down."""
+    for attempt in range(1, tries + 1):
+        r = requests.request(method, url, headers=HEADERS | (headers or {}), timeout=60, **kw)
+        if r.status_code not in (429, 502, 503, 504) or attempt == tries:
+            r.raise_for_status()
+            return r
+        time.sleep(5 * attempt)
+
+
 def _get(url, **kw):
-    r = requests.get(url, headers=HEADERS | kw.pop("headers", {}), timeout=120, **kw)
-    r.raise_for_status()
-    return r
+    return _request("GET", url, **kw)
 
 
 def population(city):
@@ -73,14 +82,12 @@ def wealth(city):
 def osm(key, city):
     """(major road vertices, industrial vertices, named places) from OpenStreetMap."""
     b = ",".join(f"{v:.4f}" for v in bbox(city, pad_km=3))
-    query = (f'[out:json][timeout:100];(way[highway~"^(motorway|trunk|primary)$"]({b});'
+    query = (f'[out:json][timeout:50];(way[highway~"^(motorway|trunk|primary)$"]({b});'
              f'way[landuse=industrial]({b});'
              f'node[place~"^(suburb|neighbourhood|quarter|town|village)$"]({b}););out geom;')
 
     def fetch():
-        r = requests.post("https://overpass-api.de/api/interpreter", data={"data": query},
-                          headers=HEADERS, timeout=120)
-        r.raise_for_status()
+        r = _request("POST", "https://overpass-api.de/api/interpreter", data={"data": query})
         if "remark" in r.json():  # Overpass reports timeouts inside a 200 response
             raise RuntimeError(r.json()["remark"])
         return r.content
