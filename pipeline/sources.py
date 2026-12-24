@@ -129,7 +129,7 @@ def openaq_key():
     return None
 
 
-def parse_openaq(results, max_age_days=365, now=None):
+def parse_openaq(results, max_age_days=30, now=None):
     """Keep fixed PM2.5 locations that have reported within max_age_days."""
     now = now or pd.Timestamp.now(tz="UTC")
     out = []

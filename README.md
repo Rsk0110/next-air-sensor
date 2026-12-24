@@ -33,6 +33,8 @@ Download the wealth file named in `cities.json` from
 ## Limitations
 
 - The 5 km reach and both weights are our assumptions, not measured values.
+- Only fixed sensors that reported in the 30 days before the data was fetched count as existing. Low-cost and
+  reference-grade sensors are treated alike.
 - Exposure is a proxy. We do not measure or predict pollution at unmonitored places.
 - "No known sensor" means none in the networks we query, not that none exists.
 - Population is a modelled 2020 estimate. Wealth values are modelled too.
