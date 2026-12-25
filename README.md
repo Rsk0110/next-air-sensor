@@ -3,7 +3,9 @@
 Pick a city, see where its PM2.5 sensors are and where its people are, and get a ranked list of
 where the next sensors should go, each with a reason.
 
-GenHacks 2026, Healthcare & Environmental track. **Status: in progress.** The pipeline and map run for Delhi and Toronto.
+**[Open the live map](https://rsk0110.github.io/next-air-sensor/)**
+
+GenHacks 2026, Healthcare & Environmental track. The pipeline and map run for Delhi and Toronto.
 
 ## The problem
 
