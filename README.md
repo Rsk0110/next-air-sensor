@@ -19,7 +19,8 @@ GenHacks 2026, Healthcare & Environmental track. **Status: in progress.** The pi
 
 Our own result for Delhi, on data fetched on 24 December 2026: 79 known sensors in and around the city, yet about
 7.8 million of 25.2 million people live more than 3 km from one. By our estimate that is 41% of people in the poorest
-quarter by area wealth, against 26% in the richest.
+quarter by area wealth, against 26% in the richest. Toronto shows a similar pattern: 58% in the most deprived quarter
+of areas against 42% in the least deprived.
 
 ## Run it
 
@@ -40,7 +41,7 @@ Download the wealth file named in `cities.json` from
 
 1. Split the city into WorldPop's grid cells of roughly 1 km.
 2. Score each cell: `need = population x (1 + vulnerability) x (1 + exposure)`. Vulnerability is the cell's
-   wealth rank within the city (population density where no wealth data exists). Exposure is closeness to major
+   wealth or deprivation rank within the city (population density where neither is loaded). Exposure is closeness to major
    roads or industrial land.
 3. Coverage fades in a straight line from full at a sensor to zero at 5 km.
 4. Repeatedly add the site that covers the most unmet need. This is greedy facility location: it achieves at
@@ -53,6 +54,7 @@ Download the wealth file named in `cities.json` from
   reference-grade sensors are treated alike.
 - Exposure is a proxy. We do not measure or predict pollution at unmonitored places.
 - "No known sensor" means none in the networks we query, not that none exists.
+- Delhi and Toronto use different wealth measures, so their vulnerability scores can't be compared with each other.
 - Population is a modelled 2020 estimate. Wealth values are modelled too.
 - Sites are grid cells about 1 km wide, not addresses; power, access and security need local checks.
 
@@ -89,7 +91,9 @@ and runs the same open pipeline on cities in different countries.
 
 - Sensors: OpenAQ, Sensor.Community
 - Population: WorldPop 2020 (CC BY 4.0)
-- Wealth: Meta Relative Wealth Index (CC BY-NC 4.0, non-commercial)
+- Wealth, Delhi: Meta Relative Wealth Index (CC BY-NC 4.0, non-commercial)
+- Deprivation, Toronto: [Canadian Index of Multiple Deprivation 2021](https://open.canada.ca/data/en/dataset/2320cabe-7fd8-43c8-9323-f8e6ff46fc87),
+  situational vulnerability score, Statistics Canada (Open Government Licence - Canada)
 - Roads, industry, place names: © OpenStreetMap contributors (ODbL)
 - Map: Leaflet, OpenStreetMap tiles
 - Python, NumPy, pandas, Rasterio, Requests, pytest

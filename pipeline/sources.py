@@ -65,7 +65,9 @@ def population(city):
 
 
 def wealth(city):
-    """Meta Relative Wealth Index points, or None where it isn't published."""
+    """Points with a wealth value (higher = better off), or None. Returns (points, source, comparison word)."""
+    if city.get("deprivation") == "canada":
+        return canadian_deprivation(city), "Canadian Index of Multiple Deprivation 2021", "more deprived"
     name = city.get("wealth_file")
     if not name:
         return None
@@ -76,7 +78,49 @@ def wealth(city):
     s, w, n, e = bbox(city, pad_km=5)
     df = pd.read_csv(path)
     df = df[df.latitude.between(s, n) & df.longitude.between(w, e)]
-    return df.rename(columns={"latitude": "lat", "longitude": "lon"})[["lat", "lon", "rwi"]]
+    df = df.rename(columns={"latitude": "lat", "longitude": "lon"})[["lat", "lon", "rwi"]]
+    return df, "Meta Relative Wealth Index", "poorer"
+
+
+def canadian_deprivation(city):
+    """Statistics Canada's situational vulnerability score for each neighbourhood (dissemination area)."""
+    s, w, n, e = bbox(city, pad_km=5)
+    url = ("https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/StatCan/"
+           "multiple_deprivation_2021/MapServer/3/query")
+
+    def fetch():
+        r = _get(url, params={
+            "where": "1=1", "geometry": f"{w:.4f},{s:.4f},{e:.4f},{n:.4f}", "geometryType": "esriGeometryEnvelope",
+            "inSR": 4326, "outSR": 4326, "outFields": "DAUID,Situational_vulnerability_S",
+            "maxAllowableOffset": 0.0005, "geometryPrecision": 5, "f": "json"})
+        d = r.json()  # the service reports errors inside a 200 response
+        if "features" not in d or d.get("exceededTransferLimit"):
+            raise RuntimeError(f"Incomplete deprivation data: {d.get('error', 'too many areas')}")
+        return r.content
+
+    name = f"{city['lat']}_{city['lon']}_{city['radius_km']}.json"
+    return parse_deprivation(json.loads(_cached(RAW / "cimd" / name, fetch).read_text(encoding="utf-8")))
+
+
+def parse_deprivation(data):
+    rows = []
+    for f in data["features"]:
+        score, rings = f["attributes"]["Situational_vulnerability_S"], (f.get("geometry") or {}).get("rings")
+        if score is None or not rings:
+            continue
+        lon, lat = _centroid(max(rings, key=len))
+        rows.append((lat, lon, -score))  # a higher score means more deprived
+    return pd.DataFrame(rows, columns=["lat", "lon", "rwi"])
+
+
+def _centroid(ring):
+    p = np.asarray(ring, float)
+    o = p[0]
+    x, y = (p - o).T
+    cross = x[:-1] * y[1:] - x[1:] * y[:-1]
+    if abs(cross.sum()) < 1e-12:
+        return p.mean(0)
+    return o + np.array([((x[:-1] + x[1:]) * cross).sum(), ((y[:-1] + y[1:]) * cross).sum()]) / (3 * cross.sum())
 
 
 def osm(key, city):

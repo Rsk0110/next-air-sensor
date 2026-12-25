@@ -3,41 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Where should the next air sensor go?</title>
+<title>Next Air Sensor: where should the next air sensor go?</title>
+<meta name="description" content="See who lives far from an air sensor, and where the next ones would help the most people.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=adf2aa33">
 </head>
 <body>
-<aside class="panel">
-  <header>
-    <h1>Where should the next air sensors go in <select id="city" aria-label="City"></select></h1>
-  </header>
-  <p id="notice" class="notice" hidden></p>
-  <div class="views" role="group" aria-label="Map view">
-    <button id="view-compare" type="button">Sensors vs people</button>
-    <button id="view-recommend" type="button">Where to add sensors</button>
+<header class="top">
+  <a class="name" href="#start">Next Air Sensor</a>
+  <div class="switch" role="group" aria-label="City"></div>
+  <nav aria-label="Page">
+    <a href="#problem">Problem</a><a href="#cause">Cause</a><a href="#solution">Solution</a><a class="go" href="#map">Map</a>
+  </nav>
+</header>
+
+<main>
+<section class="story" data-step="start">
+  <figure class="stage">
+    <canvas id="dots" role="img" aria-label="Map of people and air sensors, made of dots."></canvas>
+    <figcaption>
+      <span>Each dot is <span data-fill="dot">10,000</span> people</span>
+      <span><i class="dot near"></i>near a sensor</span>
+      <span><i class="dot far"></i>more than 3 km away</span>
+      <span class="on-map"><i class="dot sensor"></i>sensor</span>
+      <span class="on-new"><i class="dot new"></i>new sensor</span>
+    </figcaption>
+  </figure>
+  <div class="steps">
+    <article class="step" id="start" data-step="start">
+      <h1><span data-fill="city">Delhi</span> has dozens of air sensors. <span class="hot" data-fill="far">7.8 million</span> people still live far from one.</h1>
+      <p>In <span data-fill="other">Toronto</span>, it’s <strong><span data-fill="otherFar">2.2 million</span></strong>. This tool helps cities, community groups and researchers decide where to put the next sensors, and explains each choice.</p>
+      <p class="go-row"><a class="button" href="#map">Open the map</a><a class="button quiet" href="#problem">Follow the story</a></p>
+    </article>
+    <article class="step" id="problem" data-step="problem">
+      <h2>The problem: polluted air often goes unmeasured</h2>
+      <p>PM2.5 is dust and smoke fine enough to reach deep into the lungs. You can’t see how much you are breathing. You need a sensor nearby to tell you.</p>
+      <p>These dark dots are the <strong><span data-fill="farPct">31%</span> of people</strong> in and around <span data-fill="city">Delhi</span> who live more than 3 km from any of its <span data-fill="sensors">79</span> known sensors.</p>
+    </article>
+    <article class="step" id="cause" data-step="cause">
+      <h2>The cause: sensors don’t follow need</h2>
+      <p>Here are the same people, lined up by how <span data-fill="measure">wealthy</span> their area is. In the <span data-fill="low">richest</span> quarter, <span data-fill="rich">26%</span> live far from a sensor. In the <span data-fill="high">poorest</span>, it’s <strong><span data-fill="poor">41%</span></strong>.</p>
+      <p><span data-fill="other">Toronto</span> shows a similar pattern: <span data-fill="otherRich">42%</span> in its <span data-fill="otherLow">least deprived</span> quarter and <span data-fill="otherPoor">58%</span> in its <span data-fill="otherHigh">most deprived</span>. In California, a study found fewer low-cost sensors in poorer areas and <strong>where pollution was higher</strong>. <a class="source" href="https://doi.org/10.2105/AJPH.2021.306603">Sun et al., 2022</a></p>
+      <p class="fine">Delhi and Toronto figures are our estimates, from modelled population and wealth or deprivation data.</p>
+    </article>
+    <article class="step" id="solution" data-step="solution">
+      <h2>The solution: put the next sensor where it helps most</h2>
+      <p>Ten sensors in the right places would bring <strong><span data-fill="gain">3.8 million</span> more people</strong> within 3 km of one. That cuts the number left out from <span data-fill="far">7.8 million</span> to <span data-fill="left">3.9 million</span>. In <span data-fill="other">Toronto</span>, ten would reach <span data-fill="otherGain">1.0 million</span> more.</p>
+      <ol class="how">
+        <li><b>Score every square kilometre</b> by how many people live there, how poor or deprived the area is, and how close it is to traffic and industry.</li>
+        <li><b>Take off what’s covered.</b> A sensor’s usefulness fades to nothing at 5 km.</li>
+        <li><b>Pick the best spot, then repeat</b> with that sensor in place.</li>
+      </ol>
+      <p class="go-row"><a class="button" href="#map">See the ten sites</a></p>
+    </article>
   </div>
-  <section class="figure" aria-live="polite">
-    <strong id="share"></strong>
-    <span id="share-text"></span>
-  </section>
-  <section id="recommend">
-    <label class="slider"><span>Add <output id="n-label"></output></span>
-      <input id="n" type="range" min="0" step="1"></label>
-    <div class="list-head"><h2>Suggested sites, most useful first</h2><button id="csv" type="button">Download CSV</button></div>
-    <ol id="sites"></ol>
-  </section>
-  <p id="compare-text">The blue dots are the PM2.5 sensors we know of, with the area each can speak for. Purple shows where people live. Move either map and the other follows.</p>
-  <details>
-    <summary>How this works</summary>
-    <p id="method"></p>
-  </details>
-</aside>
-<main class="maps">
-  <section class="map-wrap"><div id="map-a" class="map"></div><div id="legend-a" class="legend"></div></section>
-  <section class="map-wrap" id="wrap-b"><div id="map-b" class="map"></div><div id="legend-b" class="legend"></div></section>
+</section>
+
+<section class="tool" id="map" aria-label="Sensor map">
+  <div class="panel">
+    <h2>Where should the next air sensors go in <span data-fill="city">Delhi</span>?</h2>
+    <div class="switch" role="group" aria-label="City"></div>
+    <p id="notice" class="notice" hidden></p>
+    <form id="find" class="find">
+      <label for="area">How far is your area from a sensor?</label>
+      <div><input id="area" list="areas" placeholder="Type a neighbourhood" autocomplete="off"><button type="submit">Check</button></div>
+      <datalist id="areas"></datalist>
+      <p id="area-result" role="status"></p>
+    </form>
+    <div class="views" role="group" aria-label="Map view">
+      <button id="view-recommend" type="button">Best sites</button>
+      <button id="view-play" type="button">Beat the tool</button>
+      <button id="view-compare" type="button">Compare</button>
+    </div>
+    <div class="figure">
+      <strong id="share"></strong>
+      <div class="bar" aria-hidden="true"><i id="bar-after"></i><i id="bar-now"></i></div>
+      <span id="share-text"></span>
+    </div>
+    <div id="recommend">
+      <div class="slider">
+        <label for="n">Add <output id="n-label" for="n"></output></label>
+        <button id="play" type="button">Add one by one</button>
+        <input id="n" type="range" min="0" step="1">
+      </div>
+      <div class="list-head"><h3>Best sites first</h3><button id="csv" type="button">Download CSV</button></div>
+      <ol id="sites"></ol>
+    </div>
+    <div id="challenge">
+      <h3 id="play-title"></h3>
+      <p id="play-text" aria-live="polite"></p>
+      <table id="score" hidden>
+        <thead><tr><td></td><th scope="col"><i class="mine"></i>You</th><th scope="col"><i></i>The tool</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Unmet need covered</th><td id="need-you"></td><td id="need-tool"></td></tr>
+          <tr><th scope="row">More people within 3 km</th><td id="people-you"></td><td id="people-tool"></td></tr>
+        </tbody>
+      </table>
+      <div class="actions"><button id="undo" type="button">Undo last</button><button id="again" type="button">Start again</button></div>
+    </div>
+    <p id="compare-text">Blue dots are the PM2.5 sensors we know of, with the area each can speak for. Purple shows where people live. Move either map and the other follows.</p>
+    <details>
+      <summary>How the scores work</summary>
+      <p id="method"></p>
+    </details>
+  </div>
+  <div class="maps">
+    <div class="map-wrap"><div id="map-a" class="map"></div><div id="legend-a" class="legend"></div></div>
+    <div class="map-wrap" id="wrap-b"><div id="map-b" class="map"></div><div id="legend-b" class="legend"></div></div>
+  </div>
+</section>
+
+<section class="beyond" id="beyond">
+  <div class="wrap">
+    <h2>It goes far beyond these two cities</h2>
+    <dl class="facts">
+      <div><dt>1 in 3</dt><dd>countries show no evidence of government air monitoring. Nearly a billion people live in them. <a class="source" href="https://www.ccacoalition.org/resources/open-air-quality-data-global-landscape-2026">OpenAQ, 2026</a></dd></div>
+      <div><dt>92.7%</dt><dd>of the years of life lost to air pollution are lost in Asia and Africa. Only 6.8% of governments in Asia and 3.7% in Africa gave people fully open air data. <a class="source" href="https://epic.uchicago.edu/news/air-pollution-and-its-threat-to-health-are-unequally-spread-throughout-the-world-and-so-are-the-opportunities-to-combat-it/">Air Quality Life Index, 2023</a></dd></div>
+      <div><dt>$8.1 trillion</dt><dd>is the estimated cost of the harm PM2.5 did to health in 2019, adjusted for purchasing power. That is 6.1% of the world economy. <a class="source" href="https://openknowledge.worldbank.org/handle/10986/36501">World Bank, 2022</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="limits" id="limits">
+  <div class="wrap split">
+    <div>
+      <h2>What this can’t tell you</h2>
+      <ul>
+        <li>It doesn’t measure or predict pollution. Closeness to roads and industry is only a stand-in.</li>
+        <li>“Known” sensors are the ones on OpenAQ and Sensor.Community. Others may exist.</li>
+        <li>The 3 km and 5 km distances and the scoring weights are our choices. We tested other weights and sensor ranges, and at least 7 of the top 10 sites stayed close to the same places.</li>
+        <li>“Delhi” here means everything within 25 km of its centre, including parts of Noida, Ghaziabad, Gurugram and Faridabad. “Toronto” works the same way, including parts of Mississauga, Vaughan and Markham.</li>
+        <li>The two cities use different fairness data: modelled wealth for Delhi, and Statistics Canada’s 2021 situational vulnerability index for Toronto. Don’t compare those scores between cities.</li>
+        <li>Sites are areas about 1 km wide. Power, access and permission need checking on the ground.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Built on</h2>
+      <p>Researchers have studied sensor placement for years, including in <a href="https://ir.iitd.ac.in/bitstreams/bbf7dded-476b-493f-adc8-e144e5016f63/download">Delhi</a>, <a href="https://ideas.repec.org/a/taf/raagxx/v112y2022i8p2152-2173.html">Newcastle</a> and <a href="https://doi.org/10.1029/2023GH000834">four US cities</a>. This project turns that idea into a simple public map.</p>
+      <p>Data: <a href="https://openaq.org">OpenAQ</a>, <a href="https://sensor.community">Sensor.Community</a>, <a href="https://www.worldpop.org">WorldPop</a> 2020 population, <a href="https://data.humdata.org/dataset/relative-wealth-index">Meta Relative Wealth Index</a> (non-commercial use), Statistics Canada’s <a href="https://open.canada.ca/data/en/dataset/2320cabe-7fd8-43c8-9323-f8e6ff46fc87">Index of Multiple Deprivation</a> 2021, and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
+      <p>Made for GenHacks 2026.</p>
+    </div>
+  </div>
+</section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js"></script>
+<script src="app.js?v=8584cba1"></script>
 </body>
 </html>

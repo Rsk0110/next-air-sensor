@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pipeline import build as b
 from pipeline import model as m
 from pipeline import sources as src
 
@@ -92,3 +93,35 @@ def test_request_retries_busy_server_then_gives_up(monkeypatch):
     with pytest.raises(src.requests.HTTPError):
         src._request("GET", "http://x.test")
     assert len(calls) == 1
+
+
+def test_far_by_wealth_splits_people_richest_first():
+    vuln = np.array([1.0, 0.0, 0.66, 0.33])
+    dist = np.array([9.0, 1.0, 9.0, 1.0])
+    assert b.far_by_wealth(np.full(4, 100.0), vuln, dist) == [0.0, 0.0, 100.0, 100.0]
+
+
+def test_deprivation_flips_sign_finds_centre_and_skips_missing():
+    square = [[-79.4, 43.7], [-79.4, 43.8], [-79.3, 43.8], [-79.3, 43.7], [-79.4, 43.7]]
+    f = lambda score, rings: {"attributes": {"Situational_vulnerability_S": score}, "geometry": {"rings": rings}}
+    d = src.parse_deprivation({"features": [f(1.5, [square]), f(None, [square]), f(1, None)]})
+    assert len(d) == 1 and d.rwi[0] == -1.5
+    assert np.allclose([d.lat[0], d.lon[0]], [43.75, -79.35])
+
+
+def test_place_list_keeps_nearby_names_and_tells_repeats_apart():
+    places = [(1, 1, "A"), (2, 2, "B"), (3, 3, "A"), (4, 4, "Far")]
+    xy = np.array([[1.0, 1], [2, 2], [-3, -3], [99, 0]])
+    assert [p[0] for p in b.place_list(places, xy, 25)] == ["A (north-east)", "A (south-west)", "B"]
+    assert b.near_name(places, xy, np.array([2.1, 2.0])) == "Near B"
+
+
+def test_page_asks_for_the_current_css_and_js():
+    # Browsers keep old copies, so index.html names each file with a hash of its contents.
+    import hashlib
+    import pathlib
+    web = pathlib.Path(__file__).parent.parent / "web"
+    page = (web / "index.html").read_text(encoding="utf8")
+    for name in ("style.css", "app.js"):
+        digest = hashlib.md5((web / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
+        assert f"{name}?v={digest}" in page, f"use {name}?v={digest} in web/index.html"

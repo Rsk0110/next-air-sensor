@@ -43,7 +43,7 @@ def rank01(x):
     return (np.searchsorted(s, x, "left") + np.searchsorted(s, x, "right") - 1) / 2 / (len(x) - 1)
 
 
-def vulnerability(cells_km, pop, wealth_km=None, rwi=None):
+def vulnerability(cells_km, pop, wealth_km=None, rwi=None, source=""):
     """0 = richest cell, 1 = poorest. Falls back to population density without wealth data."""
     if wealth_km is None or len(wealth_km) == 0:
         return rank01(pop), "population density, as no wealth data is loaded for this city"
@@ -52,7 +52,7 @@ def vulnerability(cells_km, pop, wealth_km=None, rwi=None):
     idx = np.argpartition(d, k - 1, axis=1)[:, :k]
     w = 1 / (np.take_along_axis(d, idx, 1) + 0.1) ** 2
     est = (w * np.asarray(rwi)[idx]).sum(1) / w.sum(1)
-    return 1 - rank01(est), "Meta Relative Wealth Index"
+    return 1 - rank01(est), source
 
 
 def exposure(road_km, industry_km):
