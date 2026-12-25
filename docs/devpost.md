@@ -10,7 +10,7 @@ Copy each part into the matching box on Devpost.
 
 **Try it out:** https://rsk0110.github.io/next-air-sensor/ and https://github.com/Rsk0110/next-air-sensor
 
-**Video:** (YouTube link)
+**Video:** https://youtu.be/6yatJCWrFN4
 
 **Built with:** python, numpy, pandas, rasterio, requests, pytest, javascript, html, css, leaflet, openaq, sensor.community, worldpop, openstreetmap, github-pages, three.js, gsap, puppeteer, ffmpeg, claude-code
 
